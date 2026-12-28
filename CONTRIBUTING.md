@@ -23,3 +23,5 @@ The HPI is generated at `target/pipeline-history-view.hpi`. Run `mvn hpi:run` to
 With Chrome installed, run `npm ci` and `npm run screenshots`. The script builds the real frontend, intercepts all page requests in a fresh browser context and supplies fictional responses for a reserved example domain. It opens the failed step and Git changes dialogs, checks their contents and saves three English PNGs in `docs/images/`. No running Jenkins instance or credentials are needed.
 
 Review all images before committing. Keep the sample job, paths, commits, names and log lines fictional. Never substitute captures from a live controller.
+
+Run `PHV_CAPTURE=1 npm run browser` after building to refresh the nested stage example in `docs/images/nested-trends.png`. The browser test uses six fictional builds.

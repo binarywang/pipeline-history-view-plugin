@@ -1,4 +1,13 @@
 const en = {
+  nested: 'Nested stages',
+  changed: 'Duration changes only',
+  overall: 'Overall',
+  median: 'Median ',
+  since: ' from #',
+  samples: 'Successful samples on this page: ',
+  trendHelp:
+    'Trends use successful runs on this page, oldest first. Select a percentage to inspect Git changes.',
+  noneChanged: 'No sustained duration changes on this page. At least six successful samples are needed.',
   success: 'Success',
   failed: 'Failed',
   aborted: 'Aborted',
@@ -57,6 +66,14 @@ const en = {
 }
 
 const zh: typeof en = {
+  nested: '嵌套阶段',
+  changed: '仅耗时变化',
+  overall: '整体',
+  median: '中位数 ',
+  since: ' 自 #',
+  samples: '本页成功样本数：',
+  trendHelp: '趋势按时间从早到晚展示本页成功构建，点击变化百分比查看对应构建的 Git 变更。',
+  noneChanged: '本页未检测到持续的耗时变化，至少需要六个成功样本。',
   success: '成功',
   failed: '失败',
   aborted: '中止',

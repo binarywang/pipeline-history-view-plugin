@@ -28,11 +28,23 @@ Select **Git changes** in the same row. The example commit moved the quickstart 
 
 Jenkins may record a checkout revision without a changelog. An empty list does not prove that the source stayed the same.
 
+## Compare nested stages and durations
+
+Select **Nested stages**, then use **+** to expand a stage or parallel branch. **Overall** keeps the parent duration visible. Parallel work overlaps, so adding child durations can exceed the elapsed time of the parent. Select a child cell to inspect its steps. The log dialog shows the full path.
+
+![The Test stage on Linux doubles in duration from build 4 while the Test stage on Mac stays steady](docs/images/nested-trends.png)
+
+In this fictional example, **Checks / Linux / Test** went from 10 to 20 seconds. **Checks / Mac / Test** stayed at 15 seconds. Select **+100% from #4** to inspect the Git changes for the first affected sample. A timing change by itself does not identify its cause.
+
+- Sparklines run from oldest to newest. They use positive durations from successful stages in completed successful builds on the filtered page. Changing the filter or page can change the baseline. Three samples are needed to show a median.
+- A change needs at least three earlier samples and at least three recent samples. Every sample from the marked build onward must differ in the same direction by at least 20% of the earlier median, one second and three median absolute deviations. The badge compares the two medians. When a change is shown, the displayed median is the earlier baseline.
+- **Duration changes only** reveals affected descendants even in collapsed groups. Clear it to restore the previous expansion state.
+
 ## Compatibility and limits
 
 - This project is preparing for Jenkins hosting. It is not yet in the plugin catalog. See [build and test instructions](CONTRIBUTING.md) and [pom.xml](pom.xml) for the Jenkins baseline and dependencies.
 - The plugin reads same-origin APIs with the current user's permissions. English and Simplified Chinese are included.
-- Columns match stage names and their occurrence on the current page. A renamed stage gets a new column. Nested parallel branches are not expanded.
+- Columns match stage names and their occurrence on the current page. A renamed stage gets a new column. The default view uses Pipeline REST API. Nested mode reads the execution graph for visible builds and matches block stages and parallel branches within their parent. It requires retained execution data and may cost more on large Pipelines. Legacy stages without a block may only appear in the default view. Nested timings are elapsed wall time, including waits.
 - While visible, the view refreshes the build index every 15 seconds and reuses completed stage data on the current page. Large histories can make index requests expensive. Deleted records cannot be reconstructed.
 
 ## Contributing

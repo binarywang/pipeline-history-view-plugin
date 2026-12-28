@@ -3,7 +3,9 @@ import { gitChanges } from './changes.ts'
 import { candidates } from './logs.ts'
 import { createApp, h, ref, computed, watch, onUnmounted } from 'vue'
 import { StageCache } from './cache.ts'
-import { matrix, type Stage } from './matrix.ts'
+import { layout } from './columns.ts'
+import type { trend } from './trends.ts'
+import { hierarchy, type Stage } from './matrix.ts'
 
 interface Run {
   number: number
@@ -45,7 +47,15 @@ const app = createApp({
       total = ref(0),
       busy = ref(false),
       error = ref('')
-    const grid = computed(() => matrix(rows.value.map((row) => row.stages)))
+    const nested = ref(false),
+      changedOnly = ref(false)
+    const expanded = ref(new Set<string>())
+    const tree = computed(() => hierarchy(rows.value.map((row) => row.stages)))
+    const grid = computed(() => layout(tree.value, rows.value, expanded.value, changedOnly.value))
+    watch(nested, () => {
+      cache.retain([])
+      expanded.value.clear()
+    })
     const cache = new StageCache()
     let controller: AbortController
     let timer: number
@@ -78,7 +88,12 @@ const app = createApp({
               run.stages = await cache.read(
                 run,
                 async () => {
-                  const data = await read(run.number + '/wfapi/describe', signal)
+                  const data = await read(
+                    nested.value
+                      ? 'pipeline-history-view/tree?number=' + run.number
+                      : run.number + '/wfapi/describe',
+                    signal,
+                  )
                   if (!Array.isArray(data.stages)) throw Error('stages')
                   return data.stages
                 },
@@ -110,7 +125,7 @@ const app = createApp({
       page.value = 0
     })
     watch(
-      [active, size, filter, query, page],
+      [active, size, filter, query, page, nested],
       () => {
         clearTimeout(timer)
         controller?.abort()
@@ -183,7 +198,7 @@ const app = createApp({
       }
     }
 
-    function cell(run: Row, stage?: Stage) {
+    function cell(run: Row, stage: Stage | undefined, path: string) {
       if (!stage) return h('td', run.failed ? '?' : '—')
       const skipped = stage.status === 'NOT_EXECUTED'
       return h(
@@ -192,8 +207,8 @@ const app = createApp({
           skipped ? 'span' : 'button',
           {
             class: 'stage ' + stage.status,
-            onClick: skipped ? undefined : () => openStage(run, stage),
-            title: stage.name + (skipped ? '' : t.viewLog),
+            onClick: skipped ? undefined : () => openStage(run, { ...stage, name: path }),
+            title: path + (skipped ? '' : t.viewLog),
           },
           [
             labels[stage.status] ?? stage.status,
@@ -270,6 +285,78 @@ const app = createApp({
       )
     }
 
+    function spark(stats: ReturnType<typeof trend>) {
+      const { values, baseline, change } = stats
+      if (baseline === undefined) return null
+      const min = Math.min(...values),
+        range = Math.max(...values) - min
+      const points = values
+        .map(
+          (ms, i) => 2 + (i * 96) / (values.length - 1) + ',' + (range ? 22 - (20 * (ms - min)) / range : 12),
+        )
+        .join(' ')
+      return h('div', { class: 'trend', title: t.samples + values.length }, [
+        h('svg', { viewBox: '0 0 100 24', 'aria-hidden': true }, [
+          h('polyline', { points, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }),
+        ]),
+        h('small', t.median + (baseline / 1000).toFixed(1) + t.seconds),
+        change &&
+          h(
+            'button',
+            {
+              class: change.percent > 0 ? 'slower' : 'faster',
+              title: t.view + change.number + t.changesLabel,
+              onClick: () => openChanges(change.number),
+            },
+            (change.percent > 0 ? '+' : '') + change.percent + '%' + t.since + change.number,
+          ),
+      ])
+    }
+    function headers() {
+      const { levels, leaves } = grid.value
+      const depth = Math.max(1, levels.length)
+      return h(
+        'thead',
+        (levels.length ? levels : [[]]).map((line, i) =>
+          h('tr', [
+            !i && h('th', { scope: 'col', rowspan: depth }, t.build),
+            ...line.map(({ column, span, group, index }) => {
+              const parent = column.children.length > 0
+              const toggle = parent && !changedOnly.value && (group || !expanded.value.has(column.key))
+              const label = (column.branch ? '⑂ ' : '') + column.title
+              return h(
+                'th',
+                {
+                  scope: group ? 'colgroup' : 'col',
+                  colspan: span,
+                  rowspan: group ? 1 : depth - i,
+                  title: column.path,
+                  key: column.key,
+                },
+                [
+                  toggle
+                    ? h(
+                        'button',
+                        {
+                          class: 'group',
+                          'aria-expanded': group,
+                          onClick: () =>
+                            group ? expanded.value.delete(column.key) : expanded.value.add(column.key),
+                        },
+                        (group ? '− ' : '+ ') + label,
+                      )
+                    : parent && !group
+                      ? t.overall
+                      : label,
+                  !group && spark(leaves[index].stats),
+                ],
+              )
+            }),
+          ]),
+        ),
+      )
+    }
+
     return () => [
       changesPanel(),
       h('dialog', { ref: dialog, onClose: cancelLogs, 'aria-labelledby': 'stage-heading' }, [
@@ -331,6 +418,16 @@ const app = createApp({
           },
           busy.value ? t.refreshing : t.refresh,
         ),
+        h(
+          'button',
+          { 'aria-pressed': nested.value, onClick: () => (nested.value = !nested.value) },
+          t.nested,
+        ),
+        h(
+          'button',
+          { 'aria-pressed': changedOnly.value, onClick: () => (changedOnly.value = !changedOnly.value) },
+          t.changed,
+        ),
         h('span', t.total + total.value + t.builds),
         h('div', { class: 'pager' }, [
           h('button', { disabled: busy.value || !page.value, onClick: () => page.value-- }, t.previous),
@@ -347,43 +444,40 @@ const app = createApp({
       ]),
       error.value && h('p', { role: 'alert' }, error.value),
       rows.value.some((row) => row.failed) && h('p', t.stageError),
-      rows.value.length
-        ? h(
-            'div',
-            { class: 'scroll' },
-            h('table', [
-              h(
-                'thead',
+      rows.value.length && changedOnly.value && !grid.value.leaves.length
+        ? h('p', { role: 'status' }, t.noneChanged)
+        : rows.value.length
+          ? h(
+              'div',
+              { class: 'scroll' },
+              h('table', [
+                headers(),
                 h(
-                  'tr',
-                  [t.build, ...grid.value.headers].map((name) => h('th', { scope: 'col' }, name)),
-                ),
-              ),
-              h(
-                'tbody',
-                rows.value.map((run, i) =>
-                  h('tr', { key: run.number }, [
-                    h('th', { scope: 'row' }, [
-                      h('a', { href: job + run.number + '/' }, '#' + run.number),
-                      h('small', labels[state(run)] ?? state(run)),
-                      run.failed ? t.unavailable : '',
-                      h(
-                        'button',
-                        {
-                          class: 'git',
-                          'aria-label': t.view + run.number + t.changesLabel,
-                          onClick: () => openChanges(run.number),
-                        },
-                        t.changes,
-                      ),
+                  'tbody',
+                  rows.value.map((run, i) =>
+                    h('tr', { key: run.number }, [
+                      h('th', { scope: 'row' }, [
+                        h('a', { href: job + run.number + '/' }, '#' + run.number),
+                        h('small', labels[state(run)] ?? state(run)),
+                        run.failed ? t.unavailable : '',
+                        h(
+                          'button',
+                          {
+                            class: 'git',
+                            'aria-label': t.view + run.number + t.changesLabel,
+                            onClick: () => openChanges(run.number),
+                          },
+                          t.changes,
+                        ),
+                      ]),
+                      ...grid.value.leaves.map(({ column }) => cell(run, column.cells[i], column.path)),
                     ]),
-                    ...grid.value.rows[i].map((stage) => cell(run, stage)),
-                  ]),
+                  ),
                 ),
-              ),
-            ]),
-          )
-        : h('p', busy.value ? t.loading : error.value ? '' : t.empty),
+              ]),
+            )
+          : h('p', busy.value ? t.loading : error.value ? '' : t.empty),
+      h('p', t.trendHelp),
       h('p', t.legend),
     ]
   },
