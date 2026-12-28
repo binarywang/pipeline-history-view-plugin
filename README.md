@@ -37,3 +37,5 @@ Stage matching uses name and occurrence within each build. Renamed stages occupy
 ## Contributing
 
 Include a small synthetic example and a regression test for changes to stage alignment. Avoid uploading build logs or real job data in bug reports. See [LICENSE](LICENSE) for the MIT license.
+
+The HPI includes the [Vue runtime license](src/main/webapp/THIRD-PARTY-NOTICES.txt).
