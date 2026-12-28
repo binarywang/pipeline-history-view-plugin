@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest an improvement to Pipeline History View
+body:
+  - type: textarea
+    attributes:
+      label: What task is difficult today?
+      description: Use fictional data only.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Desired behavior and alternatives
+    validations:
+      required: true

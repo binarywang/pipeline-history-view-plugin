@@ -1,41 +1,42 @@
 # Pipeline History View
 
-Compare Jenkins Pipeline builds even when the Jenkinsfile changes. Each build keeps its row, including failed or aborted runs. Columns combine stage names on the current page. A missing stage is shown as a dash, a skipped stage has its own label, and a question mark indicates unavailable stage data.
+Compare Jenkins Pipeline builds across changes to your Jenkinsfile. Each build keeps its row, even when stages are added, removed or reordered. A failed or aborted run does not hide older builds.
 
-| Build | Checkout | Test | Package | Publish |
-| --- | --- | --- | --- | --- |
-| #3 | Success | Success | Success | Success |
-| #2 | Success | Failed | Skipped | — |
-| #1 | Success | — | Success | — |
+Open a Pipeline job to see the history table. The **Pipeline History View** sidebar link opens a dedicated page. No Jenkinsfile changes are needed.
 
-## Use
+![Six builds of atlas-docs, with a failed link check in build 47 and no link check in builds 43 and 44](docs/images/history.png)
 
-Open a Pipeline job or follow **Pipeline History View** in its sidebar. If the optional Stage View plugin provides a view on the job page, the switch remembers your choice in this browser for each job.
+All screenshots show the plugin rendered in English with fictional data. The example job builds a documentation site.
 
-- Filter by build status or enter a build number and press Enter.
-- Select a stage to inspect a step log. Choose another step or open the full console if the node has no output.
-- Select **Git changes** to inspect recorded commits, authors and file operations. Missing changelogs do not establish that the source was unchanged.
+## Read the history
 
-The plugin uses the current user's Jenkins permissions and same-origin APIs. It does not require Jenkinsfile changes. English and Simplified Chinese labels are included.
+- **Compare stage definitions.** Builds #43 and #44 have no recorded **Link check**. The dash means there is no record. In #47, **Skipped** means Jenkins explicitly reported that **Publish** did not run.
+- **Find a run.** Enter a build number and press Enter, or choose a status. Pages hold 10, 20, 50 or 100 builds. Select a build number to open its details.
+- **Switch views.** When [Pipeline Stage View](https://plugins.jenkins.io/pipeline-stage-view/) is present on the job page, the switch remembers your choice per job in this browser. Switching back pauses history polling.
 
-## Build and test
+A question mark means the stage request failed. Check the build record, permissions and [Pipeline REST API](https://plugins.jenkins.io/pipeline-rest-api/) availability.
 
-Requires a JDK 21, Maven 3.9.9 or newer in the 3.9 series, Node.js 24 and npm on PATH.
+## Investigate a failure
 
-```sh
-mvn clean verify
-```
+Select **Link check** in #47. The log identifies a broken link in `docs/index.md`. Use the step selector to inspect other steps, or **Full console** for complete output.
 
-Maven installs the locked npm dependencies, runs the frontend tests, builds the Vue bundle and runs the Jenkins test harness. Install `target/pipeline-history-view.hpi` on a test controller with Jenkins 2.555.3 or later, Pipeline Job and Pipeline REST API. This project has not been published to the Jenkins plugin catalog.
+![Failed link check reporting a missing quickstart page](docs/images/step-log.png)
 
-For frontend work, run `npm ci`, then `npm test` and `npm run build`. The generated bundle is ignored by Git. With Chrome installed, run `npm install --no-save --package-lock=false playwright-core` and `node src/test/browser.cjs` for an optional smoke test using only synthetic data. Use `mvn hpi:run` after building to try the plugin locally.
+Select **Git changes** in the same row. The example commit moved the quickstart page into a subdirectory. The log still refers to the old path.
 
-## Limitations
+![Git commit showing the added tutorial, modified index and deleted quickstart page](docs/images/git-changes.png)
 
-Stage matching uses name and occurrence within each build. Renamed stages occupy separate columns. Nested parallel branches are not expanded. The browser retrieves the build index every 15 seconds while the view is visible and reuses completed stage data on the current page. Large jobs can make the build index expensive. Deleted history cannot be reconstructed.
+Jenkins may record a checkout revision without a changelog. An empty list does not prove that the source stayed the same.
+
+## Compatibility and limits
+
+- This project is preparing for Jenkins hosting. It is not yet in the plugin catalog. See [build and test instructions](CONTRIBUTING.md) and [pom.xml](pom.xml) for the Jenkins baseline and dependencies.
+- The plugin reads same-origin APIs with the current user's permissions. English and Simplified Chinese are included.
+- Columns match stage names and their occurrence on the current page. A renamed stage gets a new column. Nested parallel branches are not expanded.
+- While visible, the view refreshes the build index every 15 seconds and reuses completed stage data on the current page. Large histories can make index requests expensive. Deleted records cannot be reconstructed.
 
 ## Contributing
 
-Include a small synthetic example and a regression test for changes to stage alignment. Avoid uploading build logs or real job data in bug reports. See [LICENSE](LICENSE) for the MIT license.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to run the tests and reproduce these screenshots. Use fictional examples in reports. See [SECURITY.md](SECURITY.md) for private reporting.
 
-The HPI includes the [Vue runtime license](src/main/webapp/THIRD-PARTY-NOTICES.txt).
+[MIT license](LICENSE) · [Vue runtime license](src/main/webapp/THIRD-PARTY-NOTICES.txt)

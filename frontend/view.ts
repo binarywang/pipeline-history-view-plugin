@@ -227,7 +227,9 @@ const app = createApp({
         )
         if (signal.aborted) return
         report.value = gitChanges(data)
-        message.value = report.value.commits.length ? report.value.commits.length + t.commits : t.noChanges
+        message.value = report.value.commits.length
+          ? report.value.commits.length + (report.value.commits.length === 1 ? t.commit : t.commits)
+          : t.noChanges
       } catch {
         if (!signal.aborted) message.value = t.changesError
       }

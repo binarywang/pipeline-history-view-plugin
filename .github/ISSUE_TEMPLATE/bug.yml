@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible problem with the history view
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional job names and stages. Omit private URLs, credentials, real logs and identifiable screenshots. Report security issues privately using SECURITY.md.
+  - type: textarea
+    attributes:
+      label: Versions
+      description: Jenkins, Pipeline History View, Pipeline REST API, browser and operating system
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Include stage order and outcomes for a small synthetic history.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

@@ -105,23 +105,23 @@
   button.stage:hover {
     text-decoration: underline;
   }
+  .stage:is(.SUCCESS, .FAILED, .FAILURE, .UNSTABLE, .IN_PROGRESS, .PAUSED_PENDING_INPUT) {
+    color: color-mix(in srgb, var(--stage-tone) 40%, var(--text-color, CanvasText));
+    background: color-mix(in srgb, var(--stage-tone) 13%, var(--surface));
+  }
   .SUCCESS {
-    color: #2b7044;
-    background: #e3f1e6;
+    --stage-tone: var(--success, seagreen);
   }
   .FAILED,
   .FAILURE {
-    color: #b23a2e;
-    background: #f8e7e3;
+    --stage-tone: var(--danger, firebrick);
   }
   .UNSTABLE {
-    color: #8a5800;
-    background: #fbefd6;
+    --stage-tone: var(--warning, darkorange);
   }
   .IN_PROGRESS,
   .PAUSED_PENDING_INPUT {
-    color: #286487;
-    background: #eaf4f5;
+    --stage-tone: var(--blue, royalblue);
   }
 }
 #phv-pipeline dialog {
@@ -132,7 +132,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   &::backdrop {
-    background: rgb(0 0 0 / 45%);
+    background: color-mix(in srgb, CanvasText 35%, transparent);
   }
   .controls {
     justify-content: space-between;
