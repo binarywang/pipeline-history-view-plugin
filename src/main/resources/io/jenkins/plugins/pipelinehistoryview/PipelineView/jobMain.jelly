@@ -1,0 +1,12 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+  <link rel="stylesheet" href="${resURL}/plugin/pipeline-history-view/view.css"/>
+  <section id="phv-home" aria-label="Pipeline views">
+    <div class="phv-switch" role="group" aria-label="Pipeline views" hidden="hidden">
+      <button type="button" aria-pressed="true">${it.displayName}</button>
+      <button type="button" aria-pressed="false">${%Stage View}</button>
+    </div>
+    <div id="phv-pipeline" data-job="${rootURL}/${it.job.url}"></div>
+  </section>
+  <script src="${resURL}/plugin/pipeline-history-view/view.js" defer="defer"></script>
+</j:jelly>

@@ -1,0 +1,6 @@
+/target/
+/node_modules/
+/src/main/webapp/view.js*
+.idea/
+*.iml
+.DS_Store

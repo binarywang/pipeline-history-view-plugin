@@ -1,0 +1,238 @@
+#phv-pipeline {
+  --surface: var(--background, Canvas);
+  --line: var(--border-color, GrayText);
+  --muted: var(--button-background, ButtonFace);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  :is(input, select, button) {
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 36px;
+  }
+  input {
+    width: 140px;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+  button:enabled:hover {
+    background: var(--muted);
+  }
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .scroll {
+    overflow: auto;
+    max-height: 65vh;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  table {
+    border-spacing: 0;
+    width: 100%;
+    text-align: center;
+    background: var(--surface);
+  }
+  th,
+  td {
+    vertical-align: middle;
+    min-width: 112px;
+    padding: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    position: sticky;
+    background: var(--muted);
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  thead th {
+    top: 0;
+    z-index: 2;
+  }
+  th:first-child {
+    left: 0;
+    min-width: 90px;
+    z-index: 1;
+  }
+  thead th:first-child {
+    z-index: 3;
+  }
+  tbody th {
+    background: var(--surface);
+  }
+  tbody tr:hover,
+  tbody tr:hover th {
+    background: var(--muted);
+  }
+  small {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .stage {
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    text-align: center;
+    display: block;
+    padding: 8px;
+    border-radius: 8px;
+    color: inherit;
+    background: var(--muted);
+    text-decoration: none;
+  }
+  button.stage:hover {
+    text-decoration: underline;
+  }
+  .SUCCESS {
+    color: #2b7044;
+    background: #e3f1e6;
+  }
+  .FAILED,
+  .FAILURE {
+    color: #b23a2e;
+    background: #f8e7e3;
+  }
+  .UNSTABLE {
+    color: #8a5800;
+    background: #fbefd6;
+  }
+  .IN_PROGRESS,
+  .PAUSED_PENDING_INPUT {
+    color: #286487;
+    background: #eaf4f5;
+  }
+}
+#phv-pipeline dialog {
+  width: min(920px, 90vw);
+  padding: 18px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+  .controls {
+    justify-content: space-between;
+    margin: 0 0 14px;
+  }
+  select {
+    max-width: 100%;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 55vh;
+    overflow: auto;
+    padding: 14px;
+    background: var(--muted);
+    color: inherit;
+    margin: 0;
+  }
+}
+
+.cbwf-stage-view.phv-original-hidden,
+#phv-pipeline[hidden] {
+  display: none !important;
+}
+#phv-home {
+  min-width: 0;
+  max-width: 100%;
+}
+#phv-home .phv-switch:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  margin: 18px 0 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--button-background, ButtonFace);
+  button {
+    cursor: pointer;
+    font: inherit;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 7px 12px;
+    color: inherit;
+    background: transparent;
+  }
+  button:hover {
+    text-decoration: underline;
+  }
+  button[aria-pressed='true'] {
+    background: var(--background, Canvas);
+    color: CanvasText;
+    border-color: var(--border-color, GrayText);
+    font-weight: 600;
+  }
+}
+
+#phv-pipeline {
+  tbody th {
+    padding: 5px 10px;
+  }
+  button.git {
+    min-height: 22px;
+    padding: 2px 5px;
+    border: none;
+    background: transparent;
+    color: var(--link-color, LinkText);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  button.git:hover {
+    text-decoration: underline;
+  }
+  .changes {
+    overflow-wrap: anywhere;
+    width: min(780px, 90vw);
+    max-height: 80vh;
+    details {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      line-height: 1.7;
+    }
+    code {
+      white-space: normal;
+      color: inherit;
+      background: transparent;
+    }
+    .file {
+      display: flex;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .file span {
+      flex: none;
+    }
+    .file code {
+      min-width: 0;
+    }
+  }
+}

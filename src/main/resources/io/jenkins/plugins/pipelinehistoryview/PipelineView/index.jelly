@@ -1,0 +1,12 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+  <l:layout title="${it.displayName}">
+    <l:main-panel>
+      <link rel="stylesheet" href="${resURL}/plugin/pipeline-history-view/view.css"/>
+      <a href="${rootURL}/${it.job.url}">← ${it.job.fullDisplayName}</a>
+      <h1>${it.displayName}</h1>
+      <div id="phv-pipeline" data-job="${rootURL}/${it.job.url}">Loading builds…</div>
+      <script src="${resURL}/plugin/pipeline-history-view/view.js" defer="defer"></script>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

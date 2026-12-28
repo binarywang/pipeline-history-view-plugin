@@ -1,0 +1,17 @@
+{
+  "name": "pipeline-history-view",
+  "private": true,
+  "scripts": {
+    "test": "node --test src/test/*.mjs",
+    "build": "tsc --noEmit && esbuild frontend/view.ts --bundle --minify --define:process.env.NODE_ENV='\"production\"' --outfile=src/main/webapp/view.js"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "esbuild": "^0.25.0"
+  },
+  "type": "module",
+  "license": "MIT"
+}
